@@ -30,10 +30,9 @@ button,.import{cursor:pointer;font-weight:800;font-size:12px;letter-spacing:.2px
 .trip{border:1px solid #30404d;background:#101a23;border-radius:13px;padding:13px;margin-top:9px}.triptop{display:flex;justify-content:space-between;gap:10px}.trip strong{font-size:12px}.trip p{font-size:10px;color:#9eacb7;margin:5px 0;line-height:1.5}.amount{font-size:14px;font-weight:850;color:var(--green);white-space:nowrap}.tripActions{display:flex;gap:7px;margin-top:10px}.tripActions button{border-radius:8px;padding:8px 10px;font-size:10px}.edit{border:1px solid #465766;background:#263542;color:#dce4e9}.delete{border:1px solid #633d42;background:#382329;color:#f0a4a4}.empty{text-align:center;color:#82919d;padding:22px 6px;font-size:11px}
 footer{text-align:center;padding:15px 10px 28px;color:#71818f;font-size:9px;letter-spacing:1.5px}.footer-mark{color:var(--gold);margin-right:5px}footer span:not(.footer-mark){padding:0 5px}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e4bd78;color:#17212a;padding:12px 17px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center;font-size:12px;font-weight:750;box-shadow:0 8px 24px #0007;z-index:10}#toast.show{opacity:1}
+@media(max-width:390px){main{padding-left:13px;padding-right:13px}.panel{padding:14px}.welcome h1{font-size:30px}.menu-card{padding:14px 12px}.menu-title{font-size:11px}.grid{gap:7px}.balance-card{padding:20px 17px}}
 
 .finance-tabs{display:grid;grid-template-columns:1.35fr 1fr;gap:9px;margin:0 0 13px}
 .finance-tab{border:1px solid #344553;border-radius:13px;padding:13px 9px;background:#15212c;color:#aebac4;font-size:10px;letter-spacing:1px;line-height:1.45}
 .finance-tab.active{border-color:#c59b58;background:linear-gradient(135deg,#d7ad6124,#d7ad610c);color:var(--gold2);box-shadow:inset 0 0 0 1px #d7ad6120}
 .finance-panel{display:none}.finance-panel.active{display:block}
-
-@media(max-width:390px){main{padding-left:13px;padding-right:13px}.panel{padding:14px}.welcome h1{font-size:30px}.menu-card{padding:14px 12px}.menu-title{font-size:11px}.grid{gap:7px}.balance-card{padding:20px 17px}}
