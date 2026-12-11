@@ -1,12 +1,12 @@
 {
-  "name": "Moje ture",
-  "short_name": "Moje ture",
-  "description": "Evidencija međunarodnih tura i dnevnica",
+  "name": "MOJE TURE — PRO DRIVER",
+  "short_name": "MOJE TURE",
+  "description": "Profesionalna evidencija tura, dnevnica i finansija za vozače.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f5f8",
-  "theme_color": "#102b46",
+  "background_color": "#0d151e",
+  "theme_color": "#101923",
   "lang": "sr",
   "icons": [
     {

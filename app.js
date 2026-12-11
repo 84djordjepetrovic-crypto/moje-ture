@@ -1,108 +1,65 @@
 const $=id=>document.getElementById(id);
-const DB_NAME='MojeTureDB', STORE='trips', DB_VERSION=1;
-let db, trips=[];
-const num=id=>Number($(id).value||0);
-const money=n=>Number(n||0).toLocaleString('sr-RS',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
-const din=n=>Number(n||0).toLocaleString('sr-RS',{maximumFractionDigits:0})+' RSD';
-function toast(s){const el=$('toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE)){const st=d.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});st.createIndex('startDate','startDate')}};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
-async function allTrips(){const tx=db.transaction(STORE,'readonly');const req=tx.objectStore(STORE).getAll();const result=await new Promise((res,rej)=>{req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});return result.sort((a,b)=>(b.startDate+b.startTime).localeCompare(a.startDate+a.startTime))}
-async function saveTrip(item){const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(item);await txDone(tx)}
-async function deleteTrip(id){const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(Number(id));await txDone(tx)}
-function daysBetween(a,b){if(!a||!b)return 0;const x=new Date(a+'T12:00:00'),y=new Date(b+'T12:00:00');return y<x?0:Math.round((y-x)/86400000)+1}
-function type(){return document.querySelector('input[name="payType"]:checked').value}
-function calc(data){
- const days=daysBetween(data.startDate,data.endDate);
- const gross=data.payType==='dnevnica'?Number(data.dailyRate||0)*days:Number(data.amount||0);
- const fx=Number(data.fxRate||0);
- const paidEUR=Number(data.paidEUR||0), paidRSD=Number(data.paidRSD||0);
- const debtEUR=Number(data.debtEUR||0), debtRSD=Number(data.debtRSD||0);
- const costEUR=Number(data.costEUR||0), costRSD=Number(data.costRSD||0);
- const dinars=paidRSD+debtRSD+costRSD;
- const validRate=dinars===0||fx>0;
- const paid=paidEUR+(fx>0?paidRSD/fx:0);
- const deductions=debtEUR+costEUR+(fx>0?(debtRSD+costRSD)/fx:0);
- return {days,gross,paid,deductions,balance:gross-paid-deductions,validRate,fx};
-}
-function formData(){
- return {orderNo:$('orderNo').value.trim(),payType:type(),startDate:$('startDate').value,startTime:$('startTime').value||'00:00',endDate:$('endDate').value,endTime:$('endTime').value||'00:00',amount:num('amount'),dailyRate:num('dailyRate'),paidEUR:num('paidEUR'),paidRSD:num('paidRSD'),debtEUR:num('debtEUR'),debtRSD:num('debtRSD'),costEUR:num('costEUR'),costRSD:num('costRSD'),fxRate:num('fxRate'),route:$('route').value.trim(),note:$('note').value.trim()};
-}
-function currentForm(){
- const d=formData(),c=calc(d);
- $('days').textContent=c.days||'—';$('gross').textContent=c.days?money(c.gross):'—';
- $('balance').textContent=c.days&&c.validRate?money(c.balance):'Unesi kurs';
- const parts=[`Zarada: ${money(c.gross)}`,`Uplate: ${money(c.paidEUR)}${d.paidRSD?` + ${din(d.paidRSD)}${c.fx?` (${money(d.paidRSD/c.fx)})`:''}`:''}`,`Odbici: ${money(c.deductions)}`];
- $('liveBreakdown').textContent=parts.join('  ·  ')+(c.validRate?'': '  ·  Potreban je kurs za dinarske stavke.');
-}
+const DB_NAME='MojeTureDB', DB_VERSION=2, TRIPS='trips', LEDGER='ledger';
+let db, trips=[], ledger=[];
+const n=id=>Number($(id).value||0);
+const money=x=>Number(x||0).toLocaleString('sr-RS',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const din=x=>Number(x||0).toLocaleString('sr-RS',{maximumFractionDigits:2})+' RSD';
+function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2500)}
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,DB_VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(TRIPS)){const st=d.createObjectStore(TRIPS,{keyPath:'id',autoIncrement:true});st.createIndex('startDate','startDate')}if(!d.objectStoreNames.contains(LEDGER)){const st=d.createObjectStore(LEDGER,{keyPath:'id',autoIncrement:true});st.createIndex('entryDate','entryDate')}};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function txDone(tx){return new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+async function getAll(store){const tx=db.transaction(store,'readonly'),r=tx.objectStore(store).getAll();return await new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function put(store,item){const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(item);await txDone(tx)}
+async function del(store,id){const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(Number(id));await txDone(tx)}
 function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmtDate(s){if(!s)return '';const [y,m,d]=s.split('-');return `${d}.${m}.${y}.`}
-function updateTypeUI(){const daily=type()==='dnevnica';$('dailyFields').classList.toggle('hidden',!daily);$('krugFields').classList.toggle('hidden',daily);currentForm()}
-document.querySelectorAll('input[name="payType"]').forEach(x=>x.addEventListener('change',updateTypeUI));
-['startDate','endDate','amount','dailyRate','paidEUR','paidRSD','debtEUR','debtRSD','costEUR','costRSD','fxRate'].forEach(id=>$(id).addEventListener('input',currentForm));
-function resetForm(){
- $('tripForm').reset();$('editId').value='';['paidEUR','paidRSD','debtEUR','debtRSD','costEUR','costRSD'].forEach(id=>$(id).value='0');
- $('startTime').value='00:00';$('endTime').value='00:00';$('formTitle').textContent='Novi obračun';$('saveBtn').textContent='Sačuvaj obračun';$('cancelEdit').classList.add('hidden');
- document.querySelector('input[name="payType"][value="krug"]').checked=true;updateTypeUI();
-}
-$('tripForm').addEventListener('submit',async e=>{
- e.preventDefault();const d=formData(),c=calc(d);
- if(!c.days){toast('Proveri datume povratka.');return}
- if(!(c.gross>0)){toast('Unesi iznos kruga ili dnevnicu.');return}
- if(!c.validRate){toast('Unesi kurs RSD za 1 € zbog dinarskih stavki.');return}
- const amounts=['amount','dailyRate','paidEUR','paidRSD','debtEUR','debtRSD','costEUR','costRSD','fxRate'];
- if(amounts.some(id=>num(id)<0)){toast('Iznosi ne mogu biti negativni.');return}
- const id=$('editId').value?Number($('editId').value):undefined;
- const item={...(id?{id}:{}),...d,days:c.days,gross:c.gross,updatedAt:new Date().toISOString()};
- try{await saveTrip(item);await refresh();resetForm();toast(id?'Obračun je izmenjen.':'Obračun je sačuvan.')}catch(err){toast('Greška pri čuvanju.');console.error(err)}
-});
-$('cancelEdit').onclick=resetForm;
-async function editTrip(id){
- const t=trips.find(x=>x.id===Number(id));if(!t)return;
- $('editId').value=t.id;$('orderNo').value=t.orderNo||'';
- document.querySelector(`input[name="payType"][value="${t.payType||'krug'}"]`).checked=true;
- $('startDate').value=t.startDate;$('startTime').value=t.startTime||'00:00';$('endDate').value=t.endDate;$('endTime').value=t.endTime||'00:00';
- $('amount').value=t.amount??t.gross??0;$('dailyRate').value=t.dailyRate||'';
- ['paidEUR','paidRSD','debtEUR','debtRSD','costEUR','costRSD','fxRate'].forEach(id=>$(id).value=t[id]??0);
- $('route').value=t.route||'';$('note').value=t.note||'';
- $('formTitle').textContent='Izmeni obračun';$('saveBtn').textContent='Sačuvaj izmene';$('cancelEdit').classList.remove('hidden');updateTypeUI();window.scrollTo({top:0,behavior:'smooth'});
-}
-async function removeTrip(id){if(!confirm('Obrisati ovaj obračun?'))return;await deleteTrip(id);await refresh();toast('Obračun je obrisan.')}
-function legacyNormalize(t){
- // Starije ture ostaju vidljive i mogu da se uređuju bez gubitka iznosa.
- return {...t,payType:t.payType||'krug',gross:Number(t.gross??t.amount??0),paidEUR:Number(t.paidEUR||0),paidRSD:Number(t.paidRSD||0),debtEUR:Number(t.debtEUR||0),debtRSD:Number(t.debtRSD||0),costEUR:Number(t.costEUR??t.expenses??0),costRSD:Number(t.costRSD||0),fxRate:Number(t.fxRate||0)};
-}
+function daysBetween(a,b){if(!a||!b)return 0;const x=new Date(a+'T12:00:00'),y=new Date(b+'T12:00:00');return y<x?0:Math.round((y-x)/86400000)+1}
+function payType(){return document.querySelector('input[name="payType"]:checked').value}
+function tripData(){return {orderNo:$('orderNo').value.trim(),payType:payType(),startDate:$('startDate').value,startTime:$('startTime').value||'00:00',endDate:$('endDate').value,endTime:$('endTime').value||'00:00',amount:n('amount'),dailyRate:n('dailyRate'),route:$('route').value.trim(),note:$('note').value.trim()}}
+function tripGross(t){return t.payType==='dnevnica'?Number(t.dailyRate||0)*daysBetween(t.startDate,t.endDate):Number(t.amount||0)}
+function updateTripPreview(){const d=tripData(),days=daysBetween(d.startDate,d.endDate);$('days').textContent=days||'—';$('gross').textContent=days?money(tripGross(d)):'—'}
+function updateType(){const daily=payType()==='dnevnica';$('dailyFields').classList.toggle('hidden',!daily);$('krugFields').classList.toggle('hidden',daily);updateTripPreview()}
+document.querySelectorAll('input[name="payType"]').forEach(e=>e.addEventListener('change',updateType));
+['startDate','endDate','amount','dailyRate'].forEach(id=>$(id).addEventListener('input',updateTripPreview));
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{resetTrip();resetLedger();showView('homeView')}));
+$('tripForm').addEventListener('submit',async e=>{e.preventDefault();const d=tripData(),days=daysBetween(d.startDate,d.endDate),gross=tripGross(d);if(!days||!gross||gross<0){toast('Proveri datume i iznos ture.');return}const id=$('editId').value?Number($('editId').value):undefined;await put(TRIPS,{...(id?{id}:{}),...d,days,gross});await refresh();resetTrip();showView('historyView');toast(id?'Tura izmenjena.':'Tura sačuvana.')});
+function resetTrip(){$('tripForm').reset();$('editId').value='';$('startTime').value='00:00';$('endTime').value='00:00';$('saveBtn').textContent='Sačuvaj turu';$('formTitle').textContent='Nova tura';$('cancelEdit').classList.add('hidden');document.querySelector('input[name="payType"][value="krug"]').checked=true;updateType()}
+$('cancelEdit').onclick=resetTrip;
+function editTrip(id){const t=trips.find(x=>x.id===Number(id));if(!t)return;$('editId').value=t.id;$('orderNo').value=t.orderNo||'';document.querySelector(`input[name="payType"][value="${t.payType||'krug'}"]`).checked=true;['startDate','startTime','endDate','endTime','amount','dailyRate','route','note'].forEach(k=>$(k).value=t[k]??'');$('saveBtn').textContent='Sačuvaj izmene';$('formTitle').textContent='Izmena ture';$('cancelEdit').classList.remove('hidden');updateType();showView('tripView')}
+async function deleteTrip(id){if(!confirm('Obrisati ovu turu?'))return;await del(TRIPS,id);await refresh();toast('Tura obrisana.')}
+function ledgerData(){return {entryType:$('entryType').value,entryDate:$('entryDate').value,currency:$('currency').value,amount:n('entryAmount'),note:$('entryNote').value.trim(),rate:n('entryRate')}}
+$('ledgerForm').addEventListener('submit',async e=>{e.preventDefault();const d=ledgerData();if(!d.entryDate||d.amount<=0){toast('Unesi datum i iznos stavke.');return}if(d.currency==='RSD'&&d.rate<=0){toast('Za dinarsku stavku unesi kurs RSD za 1 €.');return}const id=$('ledgerId').value?Number($('ledgerId').value):undefined;await put(LEDGER,{...(id?{id}:{}),...d});await refresh();resetLedger();toast(id?'Stavka izmenjena.':'Stavka sačuvana.')});
+$('currency').onchange=()=>{$('entryRate').required=$('currency').value==='RSD';$('entryRate').placeholder=$('currency').value==='RSD'?'Obavezno za preračunavanje':'Nije potrebno za evre'};
+function resetLedger(){$('ledgerForm').reset();$('ledgerId').value='';$('currency').value='EUR';$('entryRate').required=false;$('saveLedgerBtn').textContent='Sačuvaj stavku';$('cancelLedgerEdit').classList.add('hidden')}
+$('cancelLedgerEdit').onclick=resetLedger;
+function editLedger(id){const t=ledger.find(x=>x.id===Number(id));if(!t)return;$('ledgerId').value=t.id;['entryType','entryDate','currency','amount','note'].forEach(k=>$(k==='amount'?'entryAmount':k).value=t[k]??'');$('entryRate').value=t.rate||'';$('entryRate').required=t.currency==='RSD';$('saveLedgerBtn').textContent='Sačuvaj izmene';$('cancelLedgerEdit').classList.remove('hidden');showView('ledgerView');$('ledgerForm').scrollIntoView({behavior:'smooth'})}
+async function deleteLedger(id){if(!confirm('Obrisati ovu uplatu/odbitak?'))return;await del(LEDGER,id);await refresh();toast('Stavka obrisana.')}
+function convert(item){return item.currency==='RSD'?Number(item.amount)/Number(item.rate):Number(item.amount)}
+function deductionTotal(items){return items.reduce((s,x)=>s+convert(x),0)}
 function render(){
- const normalized=trips.map(legacyNormalize);
- const totalDays=normalized.reduce((s,t)=>s+Number(t.days||daysBetween(t.startDate,t.endDate)),0);
- const totalPay=normalized.reduce((s,t)=>s+Number(t.gross||0),0);
- const totalBalance=normalized.reduce((s,t)=>{const c=calc({...t,startDate:t.startDate,endDate:t.endDate});return s+(c.validRate?c.balance:0)},0);
- $('count').textContent=normalized.length;$('tripCount').textContent=normalized.length;$('totalDays').textContent=totalDays;$('totalPay').textContent=money(totalPay);$('totalBalance').textContent=money(totalBalance);
+ const totalEarned=trips.reduce((s,t)=>s+Number(t.gross??tripGross(t)),0);
+ const payments=ledger.filter(x=>x.entryType==='uplata'), deductions=ledger.filter(x=>x.entryType!=='uplata');
+ const paidEuroEquivalent=payments.reduce((s,x)=>s+convert(x),0);
+ const deductionEuro=deductionTotal(deductions);
+ const balance=totalEarned-paidEuroEquivalent-deductionEuro;
+ $('balance').textContent=money(balance);
+ $('saldoDetails').innerHTML=[
+  ['Zarada od završenih tura',money(totalEarned)],
+  ['Primljene uplate',`− ${money(paidEuroEquivalent)}`],
+  ['Zaduženja i troškovi',`− ${money(deductionEuro)}`],
+  ['Preostalo za uplatu',money(balance)]
+ ].map((r,i)=>`<div class="detail-row ${i===3?'total':''}"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join('');
+ $('tripCount').textContent=trips.length;$('ledgerCount').textContent=ledger.length;
  const q=$('search').value.toLocaleLowerCase('sr');
- const shown=normalized.filter(t=>(String(t.orderNo||'')+' '+String(t.route||'')+' '+String(t.note||'')).toLocaleLowerCase('sr').includes(q));
- $('history').innerHTML=shown.length?shown.map(t=>{
-  const c=calc({...t,startDate:t.startDate,endDate:t.endDate});
-  const typeLabel=t.payType==='dnevnica'?'Dnevnica':'Krug';
-  const payLabel=t.payType==='dnevnica'?`${money(t.dailyRate||0)} po danu`:`${money(t.gross)}`;
-  const order=t.orderNo?` · Nalog: ${safe(t.orderNo)}`:'';
-  const balance=c.validRate?money(c.balance):'Nedostaje kurs';
-  return `<article class="trip"><div class="triptop"><div><strong>${safe(t.route||'Tura')} · ${typeLabel}</strong><p>${fmtDate(t.startDate)} ${safe(t.startTime||'')} – ${fmtDate(t.endDate)} ${safe(t.endTime||'')} · ${c.days} dana${order}</p></div><div class="amount">${money(c.gross)}</div></div><p>${payLabel} · Uplaćeno: ${money(t.paidEUR||0)}${t.paidRSD?` + ${din(t.paidRSD)}`:''}</p><p>Zaduženja: ${money(t.debtEUR||0)}${t.debtRSD?` + ${din(t.debtRSD)}`:''} · Troškovi: ${money(t.costEUR||0)}${t.costRSD?` + ${din(t.costRSD)}`:''}</p><p class="balanceLine">Preostalo za isplatu: <b>${balance}</b></p>${t.note?`<p>${safe(t.note)}</p>`:''}<div class="tripActions"><button class="edit" onclick="editTrip(${t.id})">Izmeni</button><button class="delete" onclick="removeTrip(${t.id})">Obriši</button></div></article>`;
- }).join(''):'<div class="empty">Nema pronađenih obračuna.</div>';
+ const shown=trips.filter(t=>(`${t.orderNo||''} ${t.route||''} ${t.note||''}`).toLocaleLowerCase('sr').includes(q));
+ $('history').innerHTML=shown.length?shown.map(t=>`<article class="trip"><div class="triptop"><div><strong>${safe(t.route||'Tura')} · ${t.payType==='dnevnica'?'Dnevnica':'Krug'}</strong><p>${fmtDate(t.startDate)} ${safe(t.startTime||'')} – ${fmtDate(t.endDate)} ${safe(t.endTime||'')} · ${daysBetween(t.startDate,t.endDate)} dana · Nalog: ${safe(t.orderNo||'—')}</p></div><div class="amount">${money(t.gross??tripGross(t))}</div></div>${t.note?`<p>${safe(t.note)}</p>`:''}<div class="tripActions"><button class="edit" onclick="editTrip(${t.id})">Izmeni</button><button class="delete" onclick="deleteTrip(${t.id})">Obriši</button></div></article>`).join(''):'<div class="empty">Još nema sačuvanih tura.</div>';
+ $('ledgerHistory').innerHTML=ledger.length?ledger.slice().sort((a,b)=>b.entryDate.localeCompare(a.entryDate)).map(x=>`<article class="trip"><div class="triptop"><div><strong>${x.entryType==='uplata'?'Uplata':x.entryType==='zaduzenje'?'Zaduženje / odbitak':'Trošak'}</strong><p>${fmtDate(x.entryDate)} · ${x.currency==='EUR'?'Evri':'Dinari'}${x.note?' · '+safe(x.note):''}</p></div><div class="amount">${x.currency==='EUR'?money(x.amount):din(x.amount)}</div></div>${x.currency==='RSD'?`<p>Kurs: ${Number(x.rate).toLocaleString('sr-RS')} RSD/€ · Protivvrednost: ${money(convert(x))}</p>`:''}<div class="tripActions"><button class="edit" onclick="editLedger(${x.id})">Izmeni</button><button class="delete" onclick="deleteLedger(${x.id})">Obriši</button></div></article>`).join(''):'<div class="empty">Još nema evidentiranih uplata ili odbitaka.</div>';
 }
-async function refresh(){trips=await allTrips();render()}
+async function refresh(){trips=(await getAll(TRIPS)).sort((a,b)=>(b.startDate||'').localeCompare(a.startDate||''));ledger=await getAll(LEDGER);render()}
 $('search').addEventListener('input',render);
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
-$('backup').onclick=()=>download(new Blob([JSON.stringify(trips,null,2)],{type:'application/json'}),'moje-ture-backup.json');
-$('exportCsv').onclick=()=>{
- const headers=['Broj putnog naloga','Vrsta','Polazak datum','Polazak vreme','Povratak datum','Povratak vreme','Relacija','Zarada EUR','Dnevnica EUR','Uplata EUR','Uplata RSD','Zaduzenje EUR','Zaduzenje RSD','Troskovi EUR','Troskovi RSD','Kurs RSD za EUR','Preostalo EUR','Napomena'];
- const rows=[headers,...trips.map(raw=>{const t=legacyNormalize(raw),c=calc({...t,startDate:t.startDate,endDate:t.endDate});return [t.orderNo,t.payType,t.startDate,t.startTime,t.endDate,t.endTime,t.route,c.gross,t.dailyRate,t.paidEUR,t.paidRSD,t.debtEUR,t.debtRSD,t.costEUR,t.costRSD,t.fxRate,c.validRate?c.balance:'',t.note]})];
- const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'moje-ture-obracun.csv');
-};
-$('importFile').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||!data.every(t=>t.startDate&&t.endDate&&(Number(t.amount)>0||Number(t.gross)>0||Number(t.dailyRate)>0)))throw Error('bad');
- if(!confirm('Uvoz će zameniti postojeću evidenciju. Nastaviti?'))return;
- const tx=db.transaction(STORE,'readwrite'),st=tx.objectStore(STORE);st.clear();for(const t of data){const copy={...t};delete copy.id;st.add(copy)}await txDone(tx);await refresh();toast('Rezervna kopija je uvezena.');
- }catch(err){toast('Fajl nije ispravna rezervna kopija.')}finally{e.target.value=''}
-};
-(async()=>{try{if(!('indexedDB'in window))throw Error('IndexedDB nije dostupan');db=await openDB();await refresh();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){toast('Baza podataka nije dostupna u ovom pregledaču.');console.error(e)}})();
+$('backup').onclick=async()=>{const data={trips,ledger};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});download(blob,'moje-ture-backup.json')};
+$('exportCsv').onclick=()=>{const rows=[['Putni nalog','Vrsta','Polazak','Povratak','Relacija','Broj dana','Zarada EUR'],...trips.map(t=>[t.orderNo,t.payType,t.startDate,t.endDate,t.route,daysBetween(t.startDate,t.endDate),t.gross??tripGross(t)])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'moje-ture.csv')};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const oldArray=Array.isArray(d)?d:d.trips;if(!Array.isArray(oldArray))throw Error();if(!confirm('Uvoz rezervne kopije će zameniti postojeće ture i evidenciju uplata. Nastaviti?'))return;let tx=db.transaction([TRIPS,LEDGER],'readwrite');const ts=tx.objectStore(TRIPS),ls=tx.objectStore(LEDGER);ts.clear();ls.clear();oldArray.forEach(x=>{const c={...x};delete c.id;ts.add(c)});(d.ledger||[]).forEach(x=>{const c={...x};delete c.id;ls.add(c)});await txDone(tx);await refresh();toast('Rezervna kopija uvezena.')}catch(err){toast('Neispravna rezervna kopija.')}finally{e.target.value=''}};
+(async()=>{try{db=await openDB();await refresh();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){toast('Baza podataka nije dostupna.');console.error(e)}})();

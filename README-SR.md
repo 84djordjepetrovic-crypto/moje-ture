@@ -1,14 +1,16 @@
-# MOJE TURE 2.0
+# MOJE TURE — Premium v3
 
-Aplikacija za evidenciju putnih naloga, krugova, dnevnica i finansijskog salda.
+## Šta je novo
+- Premium grafitno-crni izgled sa zlatnim detaljima.
+- Početni ekran prikazuje samo „PREOSTALO ZA UPLATU“ i jednu veliku cifru.
+- Tri odvojena odeljka: Nova tura, Uplate i zaduženja, Završene ture.
+- Obračun i evidencija ostaju odvojeni: uplate nisu vezane za pojedinačne ture.
+- Rezervna kopija i CSV izvoz.
 
-## Obračun
-- Svaki unos je jedan obračun: `Krug` ili `Dnevnica`.
-- Kombinovana tura se unosi kroz dva obračuna sa istim brojem putnog naloga.
-- Uplate, zaduženja i troškovi mogu se evidentirati u EUR i RSD.
-- Dinarske stavke se preračunavaju u EUR po kursu koji korisnik unese (RSD za 1 EUR).
-- Preostali saldo = zarada - uplate - zaduženja - troškovi.
-- Stari zapisi iz verzije 1 ostaju u istoj IndexedDB bazi i prikazuju se kao postojeće ture.
+## Važno za postojeće podatke
+Aplikacija zadržava IndexedDB bazu `MojeTureDB`, verziju 2, i postojeće tabele `trips` i `ledger`. Ne briše bazu niti pravi novu. Postojeće ture i finansijske stavke treba da ostanu na istom uređaju i u istom browser profilu.
+
+Pre zamene fajlova na GitHub-u, preporuka je da u postojećoj aplikaciji napraviš rezervnu kopiju preko „Uplate i zaduženja“ → „Rezervna kopija“.
 
 ## Objavljivanje
-Zameniti `index.html`, `app.js`, `styles.css` i `sw.js` u korenu GitHub Pages repozitorijuma. Ne brisati repozitorijum niti menjati URL.
+Zameni postojeće fajlove u korenu GitHub repozitorijuma ovim fajlovima. GitHub Pages će automatski objaviti novu verziju.

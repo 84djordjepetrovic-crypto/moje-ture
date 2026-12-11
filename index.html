@@ -3,93 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b46">
-<meta name="description" content="Evidencija putnih naloga, krugova, dnevnica, uplata i zaduženja za vozače.">
+<meta name="theme-color" content="#101923">
+<meta name="description" content="MOJE TURE — profesionalna evidencija tura, dnevnica i finansija za vozače.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Moje ture</title>
+<title>MOJE TURE</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <div class="brand"><span class="truck">🚛</span><div><h1>Moje ture</h1><p>Ture, dnevnice i finansijski obračun</p></div></div>
-  <span class="version">2.0</span>
+<header class="topbar">
+  <div class="brandmark"><span class="brandicon">✦</span><div><div class="brandname">MOJE TURE</div><div class="brandtag">PRO DRIVER</div></div></div>
+  <div class="topright"><span class="online-dot"></span><span>MOJA EVIDENCIJA</span></div>
 </header>
+
 <main>
-  <section class="card">
-    <h2 id="formTitle">Novi obračun</h2>
+<section id="homeView" class="view active">
+  <div class="welcome"><div class="eyebrow">DOBRO DOŠAO NAZAD</div><h1>Tvoj put.<br><span>Tvoja evidencija.</span></h1><p>Sve tvoje ture i finansije na jednom mestu.</p></div>
+  <section class="balance-card">
+    <div class="balance-label"><span class="balance-symbol">€</span> PREOSTALO ZA UPLATU</div>
+    <div id="balance" class="balance-value">0,00 €</div>
+    <div class="balance-foot"><span class="balance-line"></span><span>MOJE TURE · LIČNI PREGLED</span></div>
+  </section>
+  <div class="section-kicker">TVOJ RADNI PROSTOR</div>
+  <div class="menu-grid">
+    <button class="menu-card" data-go="tripView"><span class="menu-icon gold">＋</span><span class="menu-title">NOVA TURA</span><span class="menu-desc">Unesi putni nalog i zaradu</span><span class="menu-arrow">↗</span></button>
+    <button class="menu-card" data-go="ledgerView"><span class="menu-icon gold">▤</span><span class="menu-title">UPLATE I ZADUŽENJA</span><span class="menu-desc">Prati svaku uplatu i odbitak</span><span class="menu-arrow">↗</span></button>
+    <button class="menu-card wide" data-go="historyView"><span class="menu-icon gold">⌁</span><span class="menu-title">ZAVRŠENE TURE</span><span class="menu-desc">Tvoja kompletna istorija putovanja</span><span class="menu-arrow">↗</span></button>
+  </div>
+  <div class="home-bottom"><span class="mini-star">✦</span> Tvoj rad zaslužuje dobru evidenciju.</div>
+</section>
+
+<section id="tripView" class="view">
+  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">MOJA EVIDENCIJA</div><h1 id="formTitle">Nova tura</h1></div></div>
+  <section class="panel">
     <form id="tripForm">
       <input type="hidden" id="editId">
       <label>Broj putnog naloga<input id="orderNo" type="text" placeholder="Npr. 125/2026"></label>
+      <div class="field-label">VRSTA OBRAČUNA</div>
       <div class="choice">
-        <label class="radio"><input type="radio" name="payType" value="krug" checked> Krug</label>
-        <label class="radio"><input type="radio" name="payType" value="dnevnica"> Dnevnica</label>
+        <label class="radio"><input type="radio" name="payType" value="krug" checked><span>Krug</span></label>
+        <label class="radio"><input type="radio" name="payType" value="dnevnica"><span>Dnevnica</span></label>
       </div>
+      <div class="field-label">VREME PUTOVANJA</div>
       <div class="grid">
         <label>Polazak – datum<input id="startDate" type="date" required></label>
         <label>Polazak – vreme<input id="startTime" type="time" value="00:00"></label>
         <label>Povratak – datum<input id="endDate" type="date" required></label>
         <label>Povratak – vreme<input id="endTime" type="time" value="00:00"></label>
       </div>
-      <div id="krugFields">
-        <label>Iznos za krug (€)<input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="800"></label>
-      </div>
-      <div id="dailyFields" class="hidden">
-        <label>Dnevnica po danu (€)<input id="dailyRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="80"></label>
-      </div>
-      <h3>Uplate koje si primio</h3>
-      <div class="grid">
-        <label>Uplata u evrima (€)<input id="paidEUR" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
-        <label>Uplata u dinarima (RSD)<input id="paidRSD" type="number" min="0" step="1" inputmode="decimal" value="0"></label>
-      </div>
-      <h3>Zaduženja i troškovi</h3>
-      <div class="grid">
-        <label>Zaduženje (€)<input id="debtEUR" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
-        <label>Zaduženje (RSD)<input id="debtRSD" type="number" min="0" step="1" inputmode="decimal" value="0"></label>
-        <label>Troškovi (€)<input id="costEUR" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
-        <label>Troškovi (RSD)<input id="costRSD" type="number" min="0" step="1" inputmode="decimal" value="0"></label>
-      </div>
-      <label>Kurs za obračun (RSD za 1 €)<input id="fxRate" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="Unesi kurs kada ima dinarskih stavki"></label>
+      <div id="krugFields"><label>Iznos za krug (€)<input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="800"></label></div>
+      <div id="dailyFields" class="hidden"><label>Dnevnica po danu (€)<input id="dailyRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="80"></label></div>
       <label>Relacija<input id="route" type="text" placeholder="Srbija – Nemačka – Austrija"></label>
       <label>Napomena<textarea id="note" rows="2" placeholder="Dodatne informacije..."></textarea></label>
-      <div class="metrics live">
-        <div><small>Broj dana</small><strong id="days">—</strong></div>
-        <div><small>Ukupna zarada</small><strong id="gross">—</strong></div>
-        <div><small>Preostalo za isplatu</small><strong id="balance">—</strong></div>
-      </div>
-      <div class="breakdown" id="liveBreakdown">Unesi datume i iznose za obračun.</div>
-      <div class="buttons">
-        <button class="primary" type="submit" id="saveBtn">Sačuvaj obračun</button>
-        <button class="quiet hidden" type="button" id="cancelEdit">Otkaži izmenu</button>
-      </div>
-      <p class="hint">Kada ima dinarskih uplata, zaduženja ili troškova, unesi kurs RSD za 1 €. Krug i dnevnica sa istim brojem putnog naloga mogu se uneti kao dva odvojena obračuna.</p>
+      <div class="preview-row"><div><small>UKUPNO DANA</small><strong id="days">—</strong></div><div><small>ZARADA ZA OVU TURU</small><strong id="gross">—</strong></div></div>
+      <div class="buttons"><button class="primary" type="submit" id="saveBtn">Sačuvaj turu</button><button class="quiet hidden" type="button" id="cancelEdit">Otkaži izmenu</button></div>
     </form>
   </section>
+</section>
 
-  <section class="card">
-    <h2>Moj finansijski pregled</h2>
-    <div class="metrics overview">
-      <div><small>Broj obračuna</small><strong id="count">0</strong></div>
-      <div><small>Ukupno dana</small><strong id="totalDays">0</strong></div>
-      <div><small>Ukupna zarada</small><strong id="totalPay">0,00 €</strong></div>
-      <div><small>Preostalo za isplatu</small><strong id="totalBalance">0,00 €</strong></div>
-    </div>
-    <div class="buttons tools">
-      <button class="secondary" id="exportCsv" type="button">Izvezi CSV</button>
+<section id="ledgerView" class="view">
+  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">FINANSIJSKI PREGLED</div><h1>Uplate i zaduženja</h1></div></div>
+  <section class="panel">
+    <div class="panel-title">Nova finansijska stavka</div>
+    <p class="subtle">Unesi novac koji si primio ili iznos koji ti je odbijen. Stavke nisu vezane za pojedinačnu turu.</p>
+    <form id="ledgerForm">
+      <input type="hidden" id="ledgerId">
+      <label>Vrsta stavke<select id="entryType"><option value="uplata">Uplata plate / deviza</option><option value="zaduzenje">Zaduženje / odbitak</option><option value="trosak">Trošak vozača</option></select></label>
+      <div class="grid">
+        <label>Datum stavke<input id="entryDate" type="date" required></label>
+        <label>Valuta<select id="currency"><option value="EUR">Evro (€)</option><option value="RSD">Dinar (RSD)</option></select></label>
+      </div>
+      <label>Iznos<input id="entryAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="Unesi iznos"></label>
+      <label>Opis / napomena<input id="entryNote" type="text" placeholder="Npr. minimalac, devizna uplata, gorivo..."></label>
+      <label>Kurs RSD za 1 €<input id="entryRate" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="Unesi kurs za dinarsku stavku"></label>
+      <div class="buttons"><button class="primary" type="submit" id="saveLedgerBtn">Sačuvaj stavku</button><button class="quiet hidden" type="button" id="cancelLedgerEdit">Otkaži izmenu</button></div>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-title">Pregled obračuna</div>
+    <div class="detail-list" id="saldoDetails"></div>
+    <div class="tools">
+      <button class="secondary" id="exportCsv" type="button">Izvezi ture CSV</button>
       <button class="secondary" id="backup" type="button">Rezervna kopija</button>
       <label class="secondary import">Uvezi kopiju<input id="importFile" type="file" accept="application/json" hidden></label>
     </div>
-    <p class="hint">Podaci se čuvaju na ovom uređaju. Napravi rezervnu kopiju pre većih izmena ili promene telefona.</p>
+    <p class="subtle">Dinarske stavke preračunavaju se u evre po kursu koji uneseš uz svaku stavku.</p>
   </section>
+  <section class="panel">
+    <div class="list-heading"><div class="panel-title">Evidencija uplata i odbitaka</div><span id="ledgerCount" class="count">0</span></div>
+    <div id="ledgerHistory"><div class="empty">Još nema evidentiranih stavki.</div></div>
+  </section>
+</section>
 
-  <section class="card">
-    <div class="listHeading"><h2>Istorija obračuna</h2><span id="tripCount" class="pill">0</span></div>
-    <input id="search" class="search" type="search" placeholder="Pretraži broj naloga, relaciju ili napomenu">
-    <div id="history"><div class="empty">Još nema sačuvanih obračuna.</div></div>
+<section id="historyView" class="view">
+  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">MOJA EVIDENCIJA</div><h1>Završene ture</h1></div></div>
+  <section class="panel">
+    <div class="list-heading"><div class="panel-title">Istorija putovanja</div><span id="tripCount" class="count">0</span></div>
+    <input id="search" class="search" type="search" placeholder="Pretraži nalog, relaciju ili napomenu">
+    <div id="history"><div class="empty">Još nema sačuvanih tura.</div></div>
   </section>
+</section>
 </main>
-<footer>Moje ture · Podaci ostaju na ovom uređaju</footer>
+<footer><span class="footer-mark">✦</span> MOJE TURE <span>·</span> PRO DRIVER</footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
-</body>
-</html>
+</body></html>
