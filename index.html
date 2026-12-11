@@ -62,36 +62,76 @@
 </section>
 
 <section id="ledgerView" class="view">
-  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">FINANSIJSKI PREGLED</div><h1>Uplate i zaduženja</h1></div></div>
-  <section class="panel">
-    <div class="panel-title">Nova finansijska stavka</div>
-    <p class="subtle">Unesi novac koji si primio ili iznos koji ti je odbijen. Stavke nisu vezane za pojedinačnu turu.</p>
-    <form id="ledgerForm">
-      <input type="hidden" id="ledgerId">
-      <label>Vrsta stavke<select id="entryType"><option value="uplata">Uplata plate / deviza</option><option value="zaduzenje">Zaduženje / odbitak</option><option value="trosak">Trošak vozača</option></select></label>
-      <div class="grid">
-        <label>Datum stavke<input id="entryDate" type="date" required></label>
-        <label>Valuta<select id="currency"><option value="EUR">Evro (€)</option><option value="RSD">Dinar (RSD)</option></select></label>
-      </div>
-      <label>Iznos<input id="entryAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="Unesi iznos"></label>
-      <label>Opis / napomena<input id="entryNote" type="text" placeholder="Npr. minimalac, devizna uplata, gorivo..."></label>
-      <label>Kurs RSD za 1 €<input id="entryRate" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="Unesi kurs za dinarsku stavku"></label>
-      <div class="buttons"><button class="primary" type="submit" id="saveLedgerBtn">Sačuvaj stavku</button><button class="quiet hidden" type="button" id="cancelLedgerEdit">Otkaži izmenu</button></div>
-    </form>
+  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">FINANSIJSKI PREGLED</div><h1>Finansije</h1></div></div>
+  <div class="finance-tabs">
+    <button class="finance-tab active" data-finance-tab="debtPanel">ZADUŽENJE /<br> RAZDUŽENJE</button>
+    <button class="finance-tab" data-finance-tab="salaryPanel">PLATA</button>
+  </div>
+
+  <section id="debtPanel" class="finance-panel active">
+    <section class="panel">
+      <div class="panel-title">Novo zaduženje / razduženje</div>
+      <p class="subtle">Svako razduženje poveži sa konkretnim zaduženjem. Tako uvek vidiš šta je zatvoreno, a šta je još otvoreno.</p>
+      <form id="ledgerForm">
+        <input type="hidden" id="ledgerId">
+        <label>Vrsta stavke<select id="entryType"><option value="zaduzenje">Novo zaduženje</option><option value="razduzenje">Razduženje postojećeg zaduženja</option><option value="trosak">Trošak vozača</option></select></label>
+        <div id="debtLinkWrap" class="hidden"><label>Razdužuješ zaduženje<select id="linkedDebt"></select></label></div>
+        <div class="grid">
+          <label>Datum<input id="entryDate" type="date" required></label>
+          <label>Valuta<select id="currency"><option value="EUR">Evro (€)</option><option value="RSD">Dinar (RSD)</option></select></label>
+        </div>
+        <label>Iznos<input id="entryAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="Unesi iznos"></label>
+        <label>Opis / napomena<input id="entryNote" type="text" placeholder="Npr. avans, gorivo, povraćaj avansa..."></label>
+        <label>Kurs RSD za 1 €<input id="entryRate" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="Unesi kurs za dinarsku stavku"></label>
+        <div class="buttons"><button class="primary" type="submit" id="saveLedgerBtn">Sačuvaj stavku</button><button class="quiet hidden" type="button" id="cancelLedgerEdit">Otkaži izmenu</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="panel-title">Stanje zaduženja</div>
+      <div class="detail-list" id="debtSummary"></div>
+    </section>
+    <section class="panel">
+      <div class="list-heading"><div class="panel-title">Zaduženja i razduženja</div><span id="ledgerCount" class="count">0</span></div>
+      <div id="ledgerHistory"><div class="empty">Još nema evidentiranih stavki.</div></div>
+    </section>
   </section>
+
+  <section id="salaryPanel" class="finance-panel">
+    <section class="panel">
+      <div class="panel-title">Evidentiraj isplatu plate</div>
+      <p class="subtle">Ovde unosiš samo novac koji ti je firma isplatila — minimalac, devizni deo ili drugu uplatu.</p>
+      <form id="salaryForm">
+        <input type="hidden" id="salaryId">
+        <div class="grid">
+          <label>Vrsta uplate<select id="salaryType"><option value="minimalac">Plata / minimalac</option><option value="devizna">Devizna uplata</option><option value="ostalo">Ostala uplata</option></select></label>
+          <label>Valuta<select id="salaryCurrency"><option value="RSD">Dinar (RSD)</option><option value="EUR">Evro (€)</option></select></label>
+        </div>
+        <label>Datum uplate<input id="salaryDate" type="date" required></label>
+        <label>Iznos<input id="salaryAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required placeholder="Unesi iznos"></label>
+        <label>Opis / napomena<input id="salaryNote" type="text" placeholder="Npr. novembarska plata"></label>
+        <label>Kurs RSD za 1 €<input id="salaryRate" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="Obavezno za dinarsku uplatu"></label>
+        <div class="buttons"><button class="primary" type="submit" id="saveSalaryBtn">Sačuvaj uplatu</button><button class="quiet hidden" type="button" id="cancelSalaryEdit">Otkaži izmenu</button></div>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="panel-title">Pregled uplata plate</div>
+      <div class="detail-list" id="salarySummary"></div>
+    </section>
+    <section class="panel">
+      <div class="list-heading"><div class="panel-title">Evidencija plata</div><span id="salaryCount" class="count">0</span></div>
+      <div id="salaryHistory"><div class="empty">Još nema evidentiranih uplata.</div></div>
+    </section>
+  </section>
+
   <section class="panel">
-    <div class="panel-title">Pregled obračuna</div>
+    <div class="panel-title">Ukupan obračun</div>
     <div class="detail-list" id="saldoDetails"></div>
     <div class="tools">
       <button class="secondary" id="exportCsv" type="button">Izvezi ture CSV</button>
       <button class="secondary" id="backup" type="button">Rezervna kopija</button>
       <label class="secondary import">Uvezi kopiju<input id="importFile" type="file" accept="application/json" hidden></label>
     </div>
-    <p class="subtle">Dinarske stavke preračunavaju se u evre po kursu koji uneseš uz svaku stavku.</p>
-  </section>
-  <section class="panel">
-    <div class="list-heading"><div class="panel-title">Evidencija uplata i odbitaka</div><span id="ledgerCount" class="count">0</span></div>
-    <div id="ledgerHistory"><div class="empty">Još nema evidentiranih stavki.</div></div>
+    <p class="subtle">Dinarske stavke preračunavaju se u evre po kursu unetom uz svaku stavku.</p>
   </section>
 </section>
 

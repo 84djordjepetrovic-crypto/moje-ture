@@ -14,3 +14,10 @@ Pre zamene fajlova na GitHub-u, preporuka je da u postojećoj aplikaciji napravi
 
 ## Objavljivanje
 Zameni postojeće fajlove u korenu GitHub repozitorijuma ovim fajlovima. GitHub Pages će automatski objaviti novu verziju.
+
+## Verzija 4 — finansije
+- Finansije imaju dva lista: prvo „Zaduženje / razduženje“, zatim „Plata“.
+- Razduženje mora da bude povezano sa konkretnim zaduženjem.
+- Aplikacija sprečava da zbir razduženja pređe iznos zaduženja.
+- Stare stavke tipa `uplata` ostaju sačuvane i prikazuju se u listu „Plata“.
+- Baza ostaje `MojeTureDB`, verzija 2; postojeće ture i evidencija se ne brišu.
