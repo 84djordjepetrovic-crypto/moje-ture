@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b46">
+<meta name="description" content="Evidencija međunarodnih tura, dnevnica i troškova za vozače.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Moje ture</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="truck">🚛</span><div><h1>Moje ture</h1><p>Evidencija tura i obračun dnevnice</p></div></div>
+  <span class="version">1.0</span>
+</header>
+<main>
+  <section class="card">
+    <h2 id="formTitle">Nova tura</h2>
+    <form id="tripForm">
+      <input type="hidden" id="editId">
+      <div class="grid">
+        <label>Polazak – datum<input id="startDate" type="date" required></label>
+        <label>Polazak – vreme<input id="startTime" type="time" value="00:00"></label>
+        <label>Povratak – datum<input id="endDate" type="date" required></label>
+        <label>Povratak – vreme<input id="endTime" type="time" value="00:00"></label>
+      </div>
+      <label>Ukupna isplata za turu (€)<input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="800" required></label>
+      <label>Troškovi / avans (€)<input id="expenses" type="number" min="0" step="0.01" inputmode="decimal" value="0"></label>
+      <label>Relacija<input id="route" type="text" placeholder="Srbija – Nemačka – Austrija"></label>
+      <label>Napomena<textarea id="note" rows="2" placeholder="Dodatne informacije..."></textarea></label>
+      <div class="metrics live">
+        <div><small>Broj dana</small><strong id="days">—</strong></div>
+        <div><small>Dnevnica</small><strong id="daily">—</strong></div>
+        <div><small>Posle troškova/avansa</small><strong id="net">—</strong></div>
+      </div>
+      <div class="buttons">
+        <button class="primary" type="submit" id="saveBtn">Sačuvaj turu</button>
+        <button class="quiet hidden" type="button" id="cancelEdit">Otkaži izmenu</button>
+      </div>
+      <p class="hint">Računaju se i dan polaska i dan povratka. Vreme se čuva radi evidencije; broj dana se računa po kalendarskim datumima.</p>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Moj pregled</h2>
+    <div class="metrics overview">
+      <div><small>Ukupno tura</small><strong id="count">0</strong></div>
+      <div><small>Ukupno dana</small><strong id="totalDays">0</strong></div>
+      <div><small>Ukupna isplata</small><strong id="totalPay">0,00 €</strong></div>
+      <div><small>Prosečna dnevnica</small><strong id="avgDaily">0,00 €</strong></div>
+    </div>
+    <div class="buttons tools">
+      <button class="secondary" id="exportCsv" type="button">Izvezi CSV</button>
+      <button class="secondary" id="backup" type="button">Rezervna kopija</button>
+      <label class="secondary import">Uvezi kopiju<input id="importFile" type="file" accept="application/json" hidden></label>
+    </div>
+    <p class="hint">Ture se čuvaju u bazi podataka ovog uređaja. Napravi rezervnu kopiju povremeno ili pre promene telefona.</p>
+  </section>
+
+  <section class="card">
+    <div class="listHeading"><h2>Istorija tura</h2><span id="tripCount" class="pill">0</span></div>
+    <input id="search" class="search" type="search" placeholder="Pretraži relaciju ili napomenu">
+    <div id="history"><div class="empty">Još nema sačuvanih tura.</div></div>
+  </section>
+</main>
+<footer>Moje ture · Podaci ostaju na ovom uređaju</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
