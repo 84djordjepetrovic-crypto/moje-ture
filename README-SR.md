@@ -1,27 +1,14 @@
-# MOJE TURE – projekat v1.0
+# MOJE TURE 2.0
 
-Ovo je izvorni projekat progresivne web aplikacije (PWA), pripremljen za objavljivanje na HTTPS hostingu i kasnije pakovanje u Android APK.
+Aplikacija za evidenciju putnih naloga, krugova, dnevnica i finansijskog salda.
 
-## Funkcije
-- Polazak i povratak sa datumom i vremenom.
-- Isplata, troškovi/avans, relacija i napomena.
-- Broj dana računa oba kalendarska datuma.
-- Dnevnica = ukupna isplata / broj dana.
-- Pregled ukupnih tura, dana, isplata i prosečne dnevnice.
-- Istorija, pretraga, izmena i brisanje.
-- Izvoz CSV i rezervna kopija JSON / uvoz kopije.
-- IndexedDB lokalna baza podataka; Service Worker kešira aplikaciju za rad bez mreže nakon prvog učitavanja.
-
-## Važno
-Ovo još nije APK i nije objavljeno na internetu. Da bi se instaliralo kao Android aplikacija, fajlovi moraju prvo da budu postavljeni na HTTPS adresu. Zatim se PWA može testirati i spakovati pomoću PWABuilder-a.
-
-Podaci su lokalni na uređaju/pregledaču. Brisanje podataka pregledača ili reinstalacija može obrisati lokalnu bazu. Koristiti „Rezervna kopija“ i sačuvati JSON fajl.
+## Obračun
+- Svaki unos je jedan obračun: `Krug` ili `Dnevnica`.
+- Kombinovana tura se unosi kroz dva obračuna sa istim brojem putnog naloga.
+- Uplate, zaduženja i troškovi mogu se evidentirati u EUR i RSD.
+- Dinarske stavke se preračunavaju u EUR po kursu koji korisnik unese (RSD za 1 EUR).
+- Preostali saldo = zarada - uplate - zaduženja - troškovi.
+- Stari zapisi iz verzije 1 ostaju u istoj IndexedDB bazi i prikazuju se kao postojeće ture.
 
 ## Objavljivanje
-1. Postaviti sve fajlove iz ovog foldera na statički HTTPS hosting.
-2. Otvoriti HTTPS adresu na Android telefonu i proveriti unos, čuvanje, zatvaranje i ponovno otvaranje.
-3. Uneti adresu u PWABuilder (https://www.pwabuilder.com/) i generisati Android paket.
-4. Potpisati i testirati APK pre deljenja. Za Google Play potrebni su dodatni koraci i nalog programera.
-
-## Napomena za razvoj
-Za pravu javnu aplikaciju preporučuje se dodati politiku privatnosti, podršku, verzionisanje i testiranje na više Android uređaja. Trenutna verzija ne šalje podatke na server; svaka instalacija ima svoju lokalnu evidenciju.
+Zameniti `index.html`, `app.js`, `styles.css` i `sw.js` u korenu GitHub Pages repozitorijuma. Ne brisati repozitorijum niti menjati URL.
