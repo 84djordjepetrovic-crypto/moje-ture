@@ -1,8 +1,8 @@
-# MOJE TURE — Premium v8
+# MOJE TURE — Premium v9
 
 Mobilna PWA aplikacija za evidenciju tura, zaduženja/razduženja i plata.
 
-## Šta je unapređeno u v8
+## Šta je unapređeno u v9
 - Unos ture i pripadajućeg zaduženja/razduženja ostaje u dva uzastopna koraka na jednom obrascu.
 - Obračun je jasno povezan sa brojem putnog naloga i prikazuje se uz njega u finansijama.
 - Brisanje ture briše i njen povezani obračun, uz potvrdu.
@@ -18,3 +18,6 @@ Mobilna PWA aplikacija za evidenciju tura, zaduženja/razduženja i plata.
 4. Sačekaj da GitHub Pages završi objavu, pa osveži aplikaciju.
 
 Ne briši podatke pregledača i ne deinstaliraj aplikaciju radi ažuriranja. JavaScript sintaksa je proverena; funkcionalno testiranje na telefonu tek treba obaviti.
+
+
+V9: Unos ture prikazuje istovremeno ukupnu cenu kruga i dnevnicu. Promena jednog iznosa automatski preračunava drugi prema broju kalendarskih dana, uključujući dan polaska i dan povratka.

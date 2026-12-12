@@ -39,11 +39,6 @@
     <form id="tripForm">
       <input type="hidden" id="editId">
       <label>Broj putnog naloga<input id="orderNo" type="text" placeholder="Npr. 125/2026"></label>
-      <div class="field-label">VRSTA OBRAČUNA</div>
-      <div class="choice">
-        <label class="radio"><input type="radio" name="payType" value="krug" checked><span>Krug</span></label>
-        <label class="radio"><input type="radio" name="payType" value="dnevnica"><span>Dnevnica</span></label>
-      </div>
       <div class="field-label">VREME PUTOVANJA</div>
       <div class="grid">
         <label>Polazak – datum<input id="startDate" type="date" required></label>
@@ -51,8 +46,11 @@
         <label>Povratak – datum<input id="endDate" type="date" required></label>
         <label>Povratak – vreme<input id="endTime" type="time" value="00:00"></label>
       </div>
-      <div id="krugFields"><label>Iznos za krug (€)<input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="800"></label></div>
-      <div id="dailyFields" class="hidden"><label>Dnevnica po danu (€)<input id="dailyRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="80"></label></div>
+      <div class="grid">
+        <label>Ukupno za krug / turu (€)<input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="800"></label>
+        <label>Dnevnica po danu (€)<input id="dailyRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="80"></label>
+      </div>
+      <p class="subtle">Unesi iznos kruga ili dnevnicu — drugo polje se automatski izračunava prema broju kalendarskih dana (računaju se i dan polaska i dan povratka).</p>
       <label>Relacija<input id="route" type="text" placeholder="Srbija – Nemačka – Austrija"></label>
       <label>Napomena<textarea id="note" rows="2" placeholder="Dodatne informacije..."></textarea></label>
       <div class="preview-row"><div><small>UKUPNO DANA</small><strong id="days">—</strong></div><div><small>ZARADA ZA OVU TURU</small><strong id="gross">—</strong></div></div>
