@@ -25,26 +25,31 @@ $('amount').addEventListener('input',()=>syncTripAmounts('amount'));
 $('dailyRate').addEventListener('input',()=>syncTripAmounts('dailyRate'));
 function activateView(id){const target=$(id);if(!target)return;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});currentView=id}
 let currentView='homeView';
-// Each screen is a real history entry so Android Back returns exactly one screen.
+let viewStack=['homeView'];
 if(!history.state?.appView){history.replaceState({appView:true,view:'homeView',step:'main'},'','#homeView')}
 function showView(id,opts={}){
   if(!$(id))return;
+  if(id!==currentView){viewStack.push(id)}
   activateView(id);
   if(!opts.fromPop){history.pushState({appView:true,view:id,step:'main'},'',`#${id}`)}
 }
 function navigateBack(){
-  if(currentView==='homeView')return;
-  if(history.state?.appView){history.back();return;}
-  showView('homeView');
+  if(viewStack.length>1){
+    viewStack.pop();
+    const previous=viewStack[viewStack.length-1]||'homeView';
+    activateView(previous);
+    history.replaceState({appView:true,view:previous,step:'main'},'',`#${previous}`);
+    return;
+  }
+  if(currentView!=='homeView'){activateView('homeView');viewStack=['homeView'];history.replaceState({appView:true,view:'homeView',step:'main'},'','#homeView')}
 }
-function goHome(){
-  // Kept for explicit home-only actions after a successful save.
-  resetTrip();resetSettlement();resetSalary();
-  showView('homeView');
-}
+function goHome(){resetTrip();resetSettlement();resetSalary();viewStack=['homeView'];activateView('homeView');history.replaceState({appView:true,view:'homeView',step:'main'},'','#homeView')}
 window.addEventListener('popstate',e=>{
   const state=e.state;
   if(state?.appView&&$(state.view)){
+    const idx=viewStack.lastIndexOf(state.view);
+    viewStack=idx>=0?viewStack.slice(0,idx+1):[state.view];
+    if(viewStack.length===0)viewStack=['homeView'];
     activateView(state.view);
     if(state.view==='tripView'&&state.step!=='settlement'){
       $('tripSettlementStep').classList.add('hidden');
@@ -52,10 +57,8 @@ window.addEventListener('popstate',e=>{
     }
     return;
   }
-  // Safety fallback: never let Back from an in-app page close the standalone app.
   if(currentView!=='homeView'){
-    activateView('homeView');
-    history.replaceState({appView:true,view:'homeView',step:'main'},'','#homeView');
+    viewStack=['homeView'];activateView('homeView');history.replaceState({appView:true,view:'homeView',step:'main'},'','#homeView');
   }
 });
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
