@@ -21,3 +21,8 @@ Ne briši podatke pregledača i ne deinstaliraj aplikaciju radi ažuriranja. Jav
 
 
 V9: Unos ture prikazuje istovremeno ukupnu cenu kruga i dnevnicu. Promena jednog iznosa automatski preračunava drugi prema broju kalendarskih dana, uključujući dan polaska i dan povratka.
+
+
+## Verzija 10
+- Dodat poseban ekran Statistika sa ukupnom zaradom, isplatama, preostalim iznosom, ukupnim danima na putu, prosečnom dnevnicom i brojem tura.
+- Statistika koristi postojeće podatke; baza i struktura podataka nisu menjane.

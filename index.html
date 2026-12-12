@@ -28,6 +28,7 @@
   <div class="menu-grid">
     <button class="menu-card" data-go="tripView"><span class="menu-icon gold">＋</span><span class="menu-title">NOVA TURA</span><span class="menu-desc">Unesi putni nalog i zaradu</span><span class="menu-arrow">↗</span></button>
     <button class="menu-card" data-go="ledgerView"><span class="menu-icon gold">▤</span><span class="menu-title">UPLATE I ZADUŽENJA</span><span class="menu-desc">Prati svaku uplatu i odbitak</span><span class="menu-arrow">↗</span></button>
+    <button class="menu-card" data-go="statsView"><span class="menu-icon gold">▥</span><span class="menu-title">STATISTIKA</span><span class="menu-desc">Zarada, isplate i dnevnice</span><span class="menu-arrow">↗</span></button>
     <button class="menu-card wide" data-go="historyView"><span class="menu-icon gold">⌁</span><span class="menu-title">ZAVRŠENE TURE</span><span class="menu-desc">Tvoja kompletna istorija putovanja</span><span class="menu-arrow">↗</span></button>
   </div>
   <div class="home-bottom"><span class="mini-star">✦</span> Tvoj rad zaslužuje dobru evidenciju.</div>
@@ -98,6 +99,20 @@
 <section class="panel"><div class="panel-title">Ukupan obračun</div><div class="detail-list" id="saldoDetails"></div>
 <div class="tools"><button class="secondary" id="exportCsv" type="button">Izvezi ture CSV</button><button class="secondary" id="backup" type="button">Rezervna kopija</button><label class="secondary import">Uvezi kopiju<input id="importFile" type="file" accept="application/json" hidden></label></div>
 <p class="subtle">Dinarske stavke preračunavaju se u evre po kursu unetom uz svaku stavku.</p></section>
+</section>
+<section id="statsView" class="view">
+  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">MOJA EVIDENCIJA</div><h1>Statistika</h1></div></div>
+  <section class="panel"><div class="panel-title">Finansijski pregled</div><p class="subtle">Ukupni rezultati na osnovu svih sačuvanih tura, uplata i obračuna.</p>
+    <div class="stats-grid">
+      <div class="stat-card"><small>PREOSTALO ZA UPLATU</small><strong id="statBalance">0,00 €</strong></div>
+      <div class="stat-card"><small>UKUPNO ZARAĐENO</small><strong id="statEarned">0,00 €</strong></div>
+      <div class="stat-card"><small>UKUPNO ISPLAĆENO</small><strong id="statPaid">0,00 €</strong></div>
+      <div class="stat-card"><small>UKUPNO DANA NA PUTU</small><strong id="statDays">0</strong></div>
+      <div class="stat-card"><small>PROSEČNA DNEVNICA</small><strong id="statAverage">0,00 €</strong></div>
+      <div class="stat-card"><small>BROJ ZAVRŠENIH TURA</small><strong id="statTrips">0</strong></div>
+    </div>
+  </section>
+  <section class="panel"><div class="panel-title">Dodatni pregled</div><div class="detail-list" id="statsDetails"></div></section>
 </section>
 <section id="historyView" class="view">
   <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">MOJA EVIDENCIJA</div><h1>Završene ture</h1></div></div>
