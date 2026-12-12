@@ -23,13 +23,29 @@ function updateType(){updateTripPreview()}
 ['startDate','endDate'].forEach(id=>$(id).addEventListener('change',()=>syncTripAmounts('dates')));
 $('amount').addEventListener('input',()=>syncTripAmounts('amount'));
 $('dailyRate').addEventListener('input',()=>syncTripAmounts('dailyRate'));
-function activateView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'})}
-function showView(id,opts={}){activateView(id);if(!opts.fromPop){const current=history.state?.view;if(current!==id)history.pushState({view:id},'',`#${id}`)}}
-// Keep an in-app navigation history so Android's Back button returns to the previous screen instead of closing the PWA.
-if(!history.state?.view)history.replaceState({view:'homeView'},'','#homeView');
-window.addEventListener('popstate',e=>{const id=e.state?.view||'homeView';if(id==='tripView'&&$('tripSettlementStep')&&!$('tripSettlementStep').classList.contains('hidden')){$('tripSettlementStep').classList.add('hidden');$('continueToSettlement').classList.remove('hidden')}activateView(id)});
+function activateView(id){const target=$(id);if(!target)return;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});currentView=id}
+let currentView='homeView';
+// Keep an explicit home entry beneath every in-app screen. This is important for Android standalone PWAs.
+if(!history.state?.appView){history.replaceState({appView:true,view:'homeView'},'','#homeView')}
+function showView(id,opts={}){
+  activateView(id);
+  if(!opts.fromPop){history.pushState({appView:true,view:id},'',`#${id}`)}
+}
+function goHome(){
+  resetTrip();resetSettlement();resetSalary();
+  activateView('homeView');
+  // Replace the current entry rather than leaving an old screen underneath the home screen.
+  history.replaceState({appView:true,view:'homeView'},'','#homeView');
+}
+window.addEventListener('popstate',e=>{
+  let id=e.state?.appView&&$(e.state.view)?e.state.view:'homeView';
+  if(id==='tripView'&&$('tripSettlementStep')&&!$('tripSettlementStep').classList.contains('hidden')){$('tripSettlementStep').classList.add('hidden');$('continueToSettlement').classList.remove('hidden')}
+  activateView(id);
+  // If Android/Chrome delivered a pop without our state, restore a home anchor so the next Back is intentional.
+  if(!e.state?.appView)history.replaceState({appView:true,view:'homeView'},'','#homeView');
+});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
-document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>{resetTrip();resetSettlement();resetSalary();if(history.state?.view!=='homeView'&&history.length>1)history.back();else showView('homeView')}));
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',goHome));
 document.querySelectorAll('[data-finance-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.finance-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.finance-panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.financeTab));}));
 
 function validateTrip(){const d=tripData(),days=daysBetween(d.startDate,d.endDate),gross=tripGross(d);if(!days||!gross||gross<0){toast('Proveri datume i iznos ture.');return false}return true}
