@@ -81,24 +81,9 @@
 
 <section id="ledgerView" class="view">
 <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">FINANSIJSKI PREGLED</div><h1>Finansije</h1></div></div>
-<div class="finance-tabs"><button class="finance-tab active" data-finance-tab="settlementPanel">ZADUŽENJE /<br> RAZDUŽENJE</button><button class="finance-tab" data-finance-tab="salaryPanel">PLATA</button></div>
+<div class="finance-tabs"><button class="finance-tab active" data-finance-tab="settlementPanel">OBRAČUN<br>ZADUŽENJA / RAZDUŽENJA</button><button class="finance-tab" data-finance-tab="salaryPanel">PLATA</button></div>
 <section id="settlementPanel" class="finance-panel active">
-<section class="panel"><div class="panel-title">Novo razduženje</div><p class="subtle">Unesi koliko si primio i koliko si potrošio. Aplikacija sama računa ostatak.</p>
-<form id="settlementForm"><input type="hidden" id="settlementId">
-<label>Datum razduženja<input id="settlementDate" type="date" required></label>
-<div class="field-label">PRIMLJENO OD FIRME</div><div class="grid">
-<label>Primljeno EUR<input id="receivedEUR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
-<label>Primljeno RSD<input id="receivedRSD" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label></div>
-<div class="field-label">POTROŠENO</div><div class="grid">
-<label>Potrošeno EUR<input id="spentEUR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
-<label>Potrošeno RSD<input id="spentRSD" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label></div>
-<label>Kurs RSD za 1 €<input id="settlementRate" type="number" min="0.0001" step="0.0001" inputmode="decimal" placeholder="Npr. 117,20" required></label>
-<label>Napomena<input id="settlementNote" type="text" placeholder="Npr. putni nalog 125/2026"></label>
-<div class="preview-row"><div><small>OSTATAK EUR</small><strong id="remainderEUR">0,00 €</strong></div><div><small>OSTATAK RSD</small><strong id="remainderRSD">0 RSD</strong></div></div>
-<div class="preview-row"><div style="grid-column:1/-1"><small>UTICAJ NA PREOSTALU ZARADU</small><strong id="remainderTotal">0,00 €</strong></div></div>
-<p class="subtle">Ostatak od zaduženja automatski se odbija od preostale zarade. Ako je potrošeno više nego primljeno, razlika povećava iznos za uplatu.</p>
-<div class="buttons"><button class="primary" type="submit" id="saveSettlementBtn">Sačuvaj razduženje</button><button class="quiet hidden" type="button" id="cancelSettlementEdit">Otkaži izmenu</button></div></form></section>
-<section class="panel"><div class="panel-title">Istorija zaduženja i razduženja</div><div id="settlementHistory"><div class="empty">Još nema sačuvanih razduženja.</div></div></section>
+<section class="panel"><div class="panel-title">Obračun zaduženja i razduženja</div><p class="subtle">Ovde se prikazuju obračuni koje si uneo zajedno sa svakom turom. Novi obračun se unosi u koraku nakon podataka o turi.</p><div id="settlementHistory"><div class="empty">Još nema sačuvanih obračuna.</div></div></section>
 </section>
 <section id="salaryPanel" class="finance-panel">
 <section class="panel"><div class="panel-title">Evidentiraj isplatu plate</div><p class="subtle">Ovde unosiš novac koji ti je firma isplatila — minimalac, devizni deo ili drugu uplatu.</p>
