@@ -1,24 +1,20 @@
-# MOJE TURE — Premium v3
+# MOJE TURE — Premium v6
 
-## Šta je novo
-- Premium grafitno-crni izgled sa zlatnim detaljima.
-- Početni ekran prikazuje samo „PREOSTALO ZA UPLATU“ i jednu veliku cifru.
-- Tri odvojena odeljka: Nova tura, Uplate i zaduženja, Završene ture.
-- Obračun i evidencija ostaju odvojeni: uplate nisu vezane za pojedinačne ture.
-- Rezervna kopija i CSV izvoz.
+Mobilna PWA aplikacija za evidenciju tura, zaduženja/razduženja i plata.
 
-## Važno za postojeće podatke
-Aplikacija zadržava IndexedDB bazu `MojeTureDB`, verziju 2, i postojeće tabele `trips` i `ledger`. Ne briše bazu niti pravi novu. Postojeće ture i finansijske stavke treba da ostanu na istom uređaju i u istom browser profilu.
+## Šta je novo u v6
+- Unos ture ide kroz dva uzastopna koraka na jednom obrascu: prvo podaci o turi, zatim zaduženje/razduženje.
+- Dugme „NASTAVI NA ZADUŽENJE“ otvara drugi korak.
+- Na drugom koraku se unose primljeni i potrošeni EUR/RSD, kurs i napomena; ostatak se računa automatski.
+- „SAČUVAJ TURU“ čuva turu i, ako su uneti iznosi, povezano razduženje u istoj evidenciji.
+- Zaduženje nije obavezno; tura može da se sačuva bez njega.
+- Pri izmeni ture učitava se i povezano razduženje.
+- Baza ostaje `MojeTureDB` verzija 2, sa istim tabelama `trips` i `ledger`; postojeći podaci se ne brišu.
 
-Pre zamene fajlova na GitHub-u, preporuka je da u postojećoj aplikaciji napraviš rezervnu kopiju preko „Uplate i zaduženja“ → „Rezervna kopija“.
+## Objavljivanje na GitHub Pages
+1. U aplikaciji prvo napravi rezervnu kopiju: Finansije → Rezervna kopija.
+2. Raspakuj ZIP.
+3. Na GitHub repozitorijumu zameni svih 7 fajlova u root-u repozitorijuma: `index.html`, `styles.css`, `app.js`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `README-SR.md`.
+4. Sačekaj da GitHub Pages završi objavu, pa osveži aplikaciju.
 
-## Objavljivanje
-Zameni postojeće fajlove u korenu GitHub repozitorijuma ovim fajlovima. GitHub Pages će automatski objaviti novu verziju.
-
-## Verzija 5
-- Zaduženje i razduženje unose se zajedno: primljeno EUR/RSD, potrošeno EUR/RSD i kurs.
-- Ostatak od zaduženja automatski se preračunava u EUR i odbija od preostale zarade.
-- Ako je potrošeno više nego primljeno, razlika povećava iznos za uplatu.
-- Plata je odvojena u drugom listu.
-- Zvanična ikonica je odobreni zlatni simbol bez teksta.
-- Baza `MojeTureDB` i verzija 2 ostaju iste radi očuvanja podataka.
+Ne briši podatke pregledača i ne deinstaliraj aplikaciju radi ažuriranja.

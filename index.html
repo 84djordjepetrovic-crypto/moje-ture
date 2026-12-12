@@ -56,7 +56,25 @@
       <label>Relacija<input id="route" type="text" placeholder="Srbija – Nemačka – Austrija"></label>
       <label>Napomena<textarea id="note" rows="2" placeholder="Dodatne informacije..."></textarea></label>
       <div class="preview-row"><div><small>UKUPNO DANA</small><strong id="days">—</strong></div><div><small>ZARADA ZA OVU TURU</small><strong id="gross">—</strong></div></div>
-      <div class="buttons"><button class="primary" type="submit" id="saveBtn">Sačuvaj turu</button><button class="quiet hidden" type="button" id="cancelEdit">Otkaži izmenu</button></div>
+      <div class="buttons"><button class="primary" type="button" id="continueToSettlement">NASTAVI NA ZADUŽENJE →</button><button class="quiet hidden" type="button" id="cancelEdit">Otkaži izmenu</button></div>
+      <section id="tripSettlementStep" class="hidden">
+        <div class="field-label">KORAK 2 OD 2</div>
+        <div class="panel-title">Zaduženje / razduženje</div>
+        <p class="subtle">Unesi novac koji si primio za ovu turu i koliko si potrošio. Ako nemaš zaduženje, samo sačuvaj turu.</p>
+        <label>Datum razduženja<input id="tripSettlementDate" type="date"></label>
+        <div class="field-label">PRIMLJENO OD FIRME</div><div class="grid">
+        <label>Primljeno EUR<input id="tripReceivedEUR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+        <label>Primljeno RSD<input id="tripReceivedRSD" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label></div>
+        <div class="field-label">POTROŠENO</div><div class="grid">
+        <label>Potrošeno EUR<input id="tripSpentEUR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
+        <label>Potrošeno RSD<input id="tripSpentRSD" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label></div>
+        <label>Kurs RSD za 1 €<input id="tripSettlementRate" type="number" min="0.0001" step="0.0001" inputmode="decimal" placeholder="Npr. 117,20"></label>
+        <label>Napomena<input id="tripSettlementNote" type="text" placeholder="Dodatne informacije o zaduženju"></label>
+        <div class="preview-row"><div><small>OSTATAK EUR</small><strong id="tripRemainderEUR">0,00 €</strong></div><div><small>OSTATAK RSD</small><strong id="tripRemainderRSD">0 RSD</strong></div></div>
+        <div class="preview-row"><div style="grid-column:1/-1"><small>UTICAJ NA PREOSTALU ZARADU</small><strong id="tripRemainderTotal">0,00 €</strong></div></div>
+        <p class="subtle">Ostatak koji zadržiš odbija se od preostale zarade. Ako si potrošio više nego što si primio, razlika se dodaje na iznos za uplatu.</p>
+        <div class="buttons"><button class="quiet" type="button" id="backToTrip">← NAZAD NA TURU</button><button class="primary" type="button" id="saveCompleteTrip">SAČUVAJ TURU</button></div>
+      </section>
     </form>
   </section>
 </section>
