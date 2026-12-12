@@ -25,32 +25,46 @@ $('amount').addEventListener('input',()=>syncTripAmounts('amount'));
 $('dailyRate').addEventListener('input',()=>syncTripAmounts('dailyRate'));
 function activateView(id){const target=$(id);if(!target)return;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));window.scrollTo({top:0,behavior:'smooth'});currentView=id}
 let currentView='homeView';
-// Keep an explicit home entry beneath every in-app screen. This is important for Android standalone PWAs.
-if(!history.state?.appView){history.replaceState({appView:true,view:'homeView'},'','#homeView')}
+// Each screen is a real history entry so Android Back returns exactly one screen.
+if(!history.state?.appView){history.replaceState({appView:true,view:'homeView',step:'main'},'','#homeView')}
 function showView(id,opts={}){
+  if(!$(id))return;
   activateView(id);
-  if(!opts.fromPop){history.pushState({appView:true,view:id},'',`#${id}`)}
+  if(!opts.fromPop){history.pushState({appView:true,view:id,step:'main'},'',`#${id}`)}
+}
+function navigateBack(){
+  if(currentView==='homeView')return;
+  if(history.state?.appView){history.back();return;}
+  showView('homeView');
 }
 function goHome(){
+  // Kept for explicit home-only actions after a successful save.
   resetTrip();resetSettlement();resetSalary();
-  activateView('homeView');
-  // Replace the current entry rather than leaving an old screen underneath the home screen.
-  history.replaceState({appView:true,view:'homeView'},'','#homeView');
+  showView('homeView');
 }
 window.addEventListener('popstate',e=>{
-  let id=e.state?.appView&&$(e.state.view)?e.state.view:'homeView';
-  if(id==='tripView'&&$('tripSettlementStep')&&!$('tripSettlementStep').classList.contains('hidden')){$('tripSettlementStep').classList.add('hidden');$('continueToSettlement').classList.remove('hidden')}
-  activateView(id);
-  // If Android/Chrome delivered a pop without our state, restore a home anchor so the next Back is intentional.
-  if(!e.state?.appView)history.replaceState({appView:true,view:'homeView'},'','#homeView');
+  const state=e.state;
+  if(state?.appView&&$(state.view)){
+    activateView(state.view);
+    if(state.view==='tripView'&&state.step!=='settlement'){
+      $('tripSettlementStep').classList.add('hidden');
+      $('continueToSettlement').classList.remove('hidden');
+    }
+    return;
+  }
+  // Safety fallback: never let Back from an in-app page close the standalone app.
+  if(currentView!=='homeView'){
+    activateView('homeView');
+    history.replaceState({appView:true,view:'homeView',step:'main'},'','#homeView');
+  }
 });
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
-document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',goHome));
+document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',navigateBack));
 document.querySelectorAll('[data-finance-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.finance-tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.finance-panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.financeTab));}));
 
 function validateTrip(){const d=tripData(),days=daysBetween(d.startDate,d.endDate),gross=tripGross(d);if(!days||!gross||gross<0){toast('Proveri datume i iznos ture.');return false}return true}
-$('continueToSettlement').onclick=()=>{if(!validateTrip())return;$('tripSettlementStep').classList.remove('hidden');$('continueToSettlement').classList.add('hidden');history.pushState({view:'tripView',step:'settlement'},'','#trip-settlement');$('tripSettlementStep').scrollIntoView({behavior:'smooth',block:'start'})};
-$('backToTrip').onclick=()=>{if(history.state?.step==='settlement')history.back();$('tripSettlementStep').classList.add('hidden');$('continueToSettlement').classList.remove('hidden');$('tripView').scrollIntoView({behavior:'smooth'})};
+$('continueToSettlement').onclick=()=>{if(!validateTrip())return;$('tripSettlementStep').classList.remove('hidden');$('continueToSettlement').classList.add('hidden');history.pushState({appView:true,view:'tripView',step:'settlement'},'','#trip-settlement');$('tripSettlementStep').scrollIntoView({behavior:'smooth',block:'start'})};
+$('backToTrip').onclick=()=>{if(history.state?.step==='settlement'){history.back();return;}$('tripSettlementStep').classList.add('hidden');$('continueToSettlement').classList.remove('hidden');$('tripView').scrollIntoView({behavior:'smooth'})};
 function tripSettlementValues(){const rate=Number($('tripSettlementRate').value||0),eur=Number($('tripReceivedEUR').value||0)-Number($('tripSpentEUR').value||0),rsd=Number($('tripReceivedRSD').value||0)-Number($('tripSpentRSD').value||0),net=eur+(rate>0?rsd/rate:0);$('tripRemainderEUR').textContent=money(eur);$('tripRemainderRSD').textContent=din(rsd);$('tripRemainderTotal').textContent=money(net);return {eur,rsd,net,rate}}
 ['tripReceivedEUR','tripReceivedRSD','tripSpentEUR','tripSpentRSD','tripSettlementRate'].forEach(id=>$(id).addEventListener('input',tripSettlementValues));
 $('saveCompleteTrip').onclick=async()=>{if(!validateTrip())return;const d=tripData(),days=daysBetween(d.startDate,d.endDate),gross=tripGross(d),oldId=$('editId').value?Number($('editId').value):undefined,sv=tripSettlementValues(),hasSettlement=Number($('tripReceivedEUR').value||0)+Number($('tripReceivedRSD').value||0)+Number($('tripSpentEUR').value||0)+Number($('tripSpentRSD').value||0)>0;if(hasSettlement&&sv.rate<=0){toast('Unesi kurs za obračun zaduženja.');return}const tripId=await put(TRIPS,{...(oldId?{id:oldId}:{}),...d,days,gross});const prior=ledger.find(x=>x.entryType==='obracun'&&Number(x.tripId)===Number(tripId));if(hasSettlement){await put(LEDGER,{...(prior?{id:prior.id}:{}),entryType:'obracun',tripId,orderNo:d.orderNo,entryDate:$('tripSettlementDate').value||d.endDate,receivedEUR:Number($('tripReceivedEUR').value||0),receivedRSD:Number($('tripReceivedRSD').value||0),spentEUR:Number($('tripSpentEUR').value||0),spentRSD:Number($('tripSpentRSD').value||0),rate:sv.rate,note:$('tripSettlementNote').value.trim()||('Putni nalog '+(d.orderNo||'')),remainderEUR:sv.eur,remainderRSD:sv.rsd,netEUR:sv.net})}else if(prior){await del(LEDGER,prior.id)}await refresh();resetTrip();showView('historyView');toast(oldId?'Tura i zaduženje izmenjeni.':'Tura i zaduženje sačuvani.')};
