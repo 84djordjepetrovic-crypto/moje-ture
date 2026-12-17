@@ -2,128 +2,142 @@
 <html lang="sr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101923">
-<meta name="description" content="MOJE TURE — profesionalna evidencija tura, dnevnica i finansija za vozače.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>MOJE TURE</title>
-<link rel="stylesheet" href="styles.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-FINDER – prototip</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17202a;background:#f3f5f8}
+*{box-sizing:border-box}body{margin:0}header{background:#142b4a;color:white;padding:18px 16px}
+header h1{margin:0;font-size:23px}header p{margin:5px 0 0;color:#cbd7e6;font-size:13px}
+main{max-width:1050px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.stat,.panel,.team{background:white;border:1px solid #e0e5eb;border-radius:12px;padding:13px}
+.stat small{color:#637083}.stat strong{display:block;font-size:22px;margin-top:3px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:9px;padding:10px 13px;background:#1d5b96;color:white;font-weight:600}
+button.secondary{background:#e8edf3;color:#203449}button.danger{background:#a93232}
+input,select{width:100%;padding:10px;border:1px solid #cbd3dd;border-radius:8px;background:white;font:inherit}
+label{display:block;font-size:13px;color:#526174;margin:9px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.team{cursor:pointer;text-align:left;color:inherit;width:100%}
+.team:hover{border-color:#6b9ac5}
+.teamhead{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.teamname{font-weight:700}.pill{font-size:11px;background:#edf3f8;padding:4px 7px;border-radius:20px;color:#35516d}
+.muted{color:#64748b;font-size:12px}.metric{display:flex;justify-content:space-between;margin-top:9px;font-size:13px}
+.hidden{display:none!important}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;padding:10px;z-index:3}
+.dialog{background:#fff;width:min(620px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:17px}
+.dialog h2{margin:0 0 4px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+td,th{text-align:left;border-bottom:1px solid #e7ebf0;padding:8px 5px}
+.notice{background:#fff8e6;border:1px solid #f0d99c;border-radius:10px;padding:11px;font-size:13px;margin:12px 0}
+.search{max-width:420px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brandmark"><span class="brandicon">✦</span><div><div class="brandname">MOJE TURE</div><div class="brandtag">PRO DRIVER</div></div></div>
-  <div class="topright"><span class="online-dot"></span><span>MOJA EVIDENCIJA</span></div>
-</header>
-
+<header><h1>X-FINDER</h1><p>Praćenje timova, nizova bez X i lične evidencije uplata</p></header>
 <main>
-<section id="homeView" class="view active">
-  <div class="welcome"><div class="eyebrow">DOBRO DOŠAO NAZAD</div><h1>Tvoj put.<br><span>Tvoja evidencija.</span></h1><p>Sve tvoje ture i finansije na jednom mestu.</p></div>
-  <section class="balance-card">
-    <div class="balance-label"><span class="balance-symbol">€</span> PREOSTALO ZA UPLATU</div>
-    <div id="balance" class="balance-value">0,00 €</div>
-    <div class="balance-foot"><span class="balance-line"></span><span>MOJE TURE · LIČNI PREGLED</span></div>
-  </section>
-  <div class="section-kicker">TVOJ RADNI PROSTOR</div>
-  <div class="menu-grid">
-    <button class="menu-card" data-go="tripView"><span class="menu-icon gold">＋</span><span class="menu-title">NOVA TURA</span><span class="menu-desc">Unesi putni nalog i zaradu</span><span class="menu-arrow">↗</span></button>
-    <button class="menu-card" data-go="ledgerView"><span class="menu-icon gold">▤</span><span class="menu-title">UPLATE I ZADUŽENJA</span><span class="menu-desc">Prati svaku uplatu i odbitak</span><span class="menu-arrow">↗</span></button>
-    <button class="menu-card" data-go="statsView"><span class="menu-icon gold">▥</span><span class="menu-title">STATISTIKA</span><span class="menu-desc">Zarada, isplate i dnevnice</span><span class="menu-arrow">↗</span></button>
-    <button class="menu-card" data-go="historyView"><span class="menu-icon gold">⌁</span><span class="menu-title">ZAVRŠENE TURE</span><span class="menu-desc">Tvoja kompletna istorija putovanja</span><span class="menu-arrow">↗</span></button>
+  <div class="stats">
+    <div class="stat"><small>Broj timova</small><strong id="sTeams">0</strong></div>
+    <div class="stat"><small>Ukupno uplaćeno</small><strong id="sStake">0.00 €</strong></div>
+    <div class="stat"><small>Ukupno vraćeno</small><strong id="sReturn">0.00 €</strong></div>
+    <div class="stat"><small>Neto rezultat</small><strong id="sNet">0.00 €</strong></div>
   </div>
-  <div class="home-bottom"><span class="mini-star">✦</span> Tvoj rad zaslužuje dobru evidenciju.</div>
-</section>
-
-<section id="tripView" class="view">
-  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">MOJA EVIDENCIJA</div><h1 id="formTitle">Nova tura</h1></div></div>
+  <div class="notice">Prototip: rezultate utakmica i statistiku trenutno unosiš ručno. Automatsko povlačenje rezultata zahteva povezivanje sa sportskim API servisom. Statistika ne predviđa niti garantuje ishod sledeće utakmice.</div>
   <section class="panel">
-    <form id="tripForm">
-      <input type="hidden" id="editId">
-      <label>Broj putnog naloga<input id="orderNo" type="text" placeholder="Npr. 125/2026"></label>
-      <div class="field-label">VREME PUTOVANJA</div>
-      <div class="grid">
-        <label>Polazak – datum<input id="startDate" type="date" required></label>
-        <label>Polazak – vreme<input id="startTime" type="time" value="00:00"></label>
-        <label>Povratak – datum<input id="endDate" type="date" required></label>
-        <label>Povratak – vreme<input id="endTime" type="time" value="00:00"></label>
-      </div>
-      <div class="grid">
-        <label>Ukupno za krug / turu (€)<input id="amount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="800"></label>
-        <label>Dnevnica po danu (€)<input id="dailyRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="80"></label>
-      </div>
-      <p class="subtle">Unesi iznos kruga ili dnevnicu — drugo polje se automatski izračunava prema broju kalendarskih dana (računaju se i dan polaska i dan povratka).</p>
-      <label>Relacija<input id="route" type="text" placeholder="Srbija – Nemačka – Austrija"></label>
-      <label>Napomena<textarea id="note" rows="2" placeholder="Dodatne informacije..."></textarea></label>
-      <div class="preview-row"><div><small>UKUPNO DANA</small><strong id="days">—</strong></div><div><small>ZARADA ZA OVU TURU</small><strong id="gross">—</strong></div></div>
-      <div class="buttons"><button class="primary" type="button" id="continueToSettlement">NASTAVI NA ZADUŽENJE →</button><button class="quiet hidden" type="button" id="cancelEdit">Otkaži izmenu</button></div>
-      <section id="tripSettlementStep" class="hidden">
-        <div class="field-label">KORAK 2 OD 2</div>
-        <div class="panel-title">Zaduženje / razduženje</div>
-        <p class="subtle">Unesi novac koji si primio za ovu turu i koliko si potrošio. Ako nemaš zaduženje, samo sačuvaj turu.</p>
-        <label>Datum razduženja<input id="tripSettlementDate" type="date"></label>
-        <div class="field-label">PRIMLJENO OD FIRME</div><div class="grid">
-        <label>Primljeno EUR<input id="tripReceivedEUR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
-        <label>Primljeno RSD<input id="tripReceivedRSD" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label></div>
-        <div class="field-label">POTROŠENO</div><div class="grid">
-        <label>Potrošeno EUR<input id="tripSpentEUR" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>
-        <label>Potrošeno RSD<input id="tripSpentRSD" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label></div>
-        <label>Kurs RSD za 1 €<input id="tripSettlementRate" type="number" min="0.0001" step="0.0001" inputmode="decimal" placeholder="Npr. 117,20"></label>
-        <label>Napomena<input id="tripSettlementNote" type="text" placeholder="Dodatne informacije o zaduženju"></label>
-        <div class="preview-row"><div><small>OSTATAK EUR</small><strong id="tripRemainderEUR">0,00 €</strong></div><div><small>OSTATAK RSD</small><strong id="tripRemainderRSD">0 RSD</strong></div></div>
-        <div class="preview-row"><div style="grid-column:1/-1"><small>UTICAJ NA PREOSTALU ZARADU</small><strong id="tripRemainderTotal">0,00 €</strong></div></div>
-        <p class="subtle">Ostatak koji zadržiš odbija se od preostale zarade. Ako si potrošio više nego što si primio, razlika se dodaje na iznos za uplatu.</p>
-        <div class="buttons"><button class="quiet" type="button" id="backToTrip">← NAZAD NA TURU</button><button class="primary" type="button" id="saveCompleteTrip">SAČUVAJ TURU</button></div>
-      </section>
-    </form>
-  </section>
-</section>
-
-<section id="ledgerView" class="view">
-<div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">FINANSIJSKI PREGLED</div><h1>Finansije</h1></div></div>
-<div class="finance-tabs"><button class="finance-tab active" data-finance-tab="settlementPanel">OBRAČUN<br>ZADUŽENJA / RAZDUŽENJA</button><button class="finance-tab" data-finance-tab="salaryPanel">PLATA</button></div>
-<section id="settlementPanel" class="finance-panel active">
-<section class="panel"><div class="panel-title">Obračun zaduženja i razduženja</div><p class="subtle">Ovde se prikazuju obračuni koje si uneo zajedno sa svakom turom. Novi obračun se unosi u koraku nakon podataka o turi.</p><div id="settlementHistory"><div class="empty">Još nema sačuvanih obračuna.</div></div></section>
-</section>
-<section id="salaryPanel" class="finance-panel">
-<section class="panel"><div class="panel-title">Evidentiraj isplatu plate</div><p class="subtle">Ovde unosiš novac koji ti je firma isplatila — minimalac, devizni deo ili drugu uplatu.</p>
-<form id="salaryForm"><input type="hidden" id="salaryId"><div class="grid">
-<label>Vrsta uplate<select id="salaryType"><option value="minimalac">Plata / minimalac</option><option value="devizna">Devizna uplata</option><option value="ostalo">Ostala uplata</option></select></label>
-<label>Valuta<select id="salaryCurrency"><option value="RSD">Dinar (RSD)</option><option value="EUR">Evro (€)</option></select></label></div>
-<label>Datum uplate<input id="salaryDate" type="date" required></label><label>Iznos<input id="salaryAmount" type="number" min="0.01" step="0.01" inputmode="decimal" required></label>
-<label>Opis / napomena<input id="salaryNote" type="text" placeholder="Npr. novembarska plata"></label>
-<label>Kurs RSD za 1 €<input id="salaryRate" type="number" min="0.0001" step="0.0001" inputmode="decimal"></label>
-<div class="buttons"><button class="primary" type="submit" id="saveSalaryBtn">Sačuvaj uplatu</button><button class="quiet hidden" type="button" id="cancelSalaryEdit">Otkaži izmenu</button></div></form></section>
-<section class="panel"><div class="panel-title">Pregled uplata plate</div><div class="detail-list" id="salarySummary"></div></section>
-<section class="panel"><div class="list-heading"><div class="panel-title">Evidencija plata</div><span id="salaryCount" class="count">0</span></div><div id="salaryHistory"><div class="empty">Još nema evidentiranih uplata.</div></div></section>
-</section>
-<section class="panel"><div class="panel-title">Ukupan obračun</div><div class="detail-list" id="saldoDetails"></div>
-<div class="tools"><button class="secondary" id="exportCsv" type="button">Izvezi ture CSV</button><button class="secondary" id="backup" type="button">Rezervna kopija</button><label class="secondary import">Uvezi kopiju<input id="importFile" type="file" accept="application/json" hidden></label></div>
-<p class="subtle">Dinarske stavke preračunavaju se u evre po kursu unetom uz svaku stavku.</p></section>
-</section>
-<section id="statsView" class="view">
-  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">MOJA EVIDENCIJA</div><h1>Statistika</h1></div></div>
-  <section class="panel"><div class="panel-title">Finansijski pregled</div><p class="subtle">Ukupni rezultati na osnovu svih sačuvanih tura, uplata i obračuna.</p>
-    <div class="stats-grid">
-      <div class="stat-card"><small>PREOSTALO ZA UPLATU</small><strong id="statBalance">0,00 €</strong></div>
-      <div class="stat-card"><small>UKUPNO ZARAĐENO</small><strong id="statEarned">0,00 €</strong></div>
-      <div class="stat-card"><small>UKUPNO ISPLAĆENO</small><strong id="statPaid">0,00 €</strong></div>
-      <div class="stat-card"><small>UKUPNO DANA NA PUTU</small><strong id="statDays">0</strong></div>
-      <div class="stat-card"><small>PROSEČNA DNEVNICA</small><strong id="statAverage">0,00 €</strong></div>
-      <div class="stat-card"><small>BROJ ZAVRŠENIH TURA</small><strong id="statTrips">0</strong></div>
+    <h3 style="margin:0 0 8px">Dodaj tim</h3>
+    <div class="row">
+      <div><label for="teamName">Naziv tima</label><input id="teamName" placeholder="Npr. Milan"></div>
+      <div><label for="teamLeague">Liga (opciono)</label><input id="teamLeague" placeholder="Npr. Serie A"></div>
     </div>
+    <div class="toolbar"><button id="addTeam">Dodaj tim</button><button class="secondary" id="add50">Dodaj 50 praznih mesta</button></div>
   </section>
-  <section class="panel"><div class="panel-title">Dodatni pregled</div><div class="detail-list" id="statsDetails"></div></section>
-</section>
-<section id="historyView" class="view">
-  <div class="page-heading"><button class="back" data-home>←</button><div><div class="eyebrow">MOJA EVIDENCIJA</div><h1>Završene ture</h1></div></div>
-  <section class="panel">
-    <div class="list-heading"><div class="panel-title">Istorija putovanja</div><span id="tripCount" class="count">0</span></div>
-    <input id="search" class="search" type="search" placeholder="Pretraži nalog, relaciju ili napomenu">
-    <div id="history"><div class="empty">Još nema sačuvanih tura.</div></div>
-  </section>
-</section>
+  <div class="toolbar">
+    <input class="search" id="search" placeholder="Pretraži timove…">
+    <select id="sort"><option value="score">Poređaj: najduži niz bez X</option><option value="avg">Najveći istorijski procenat X</option><option value="name">Naziv A–Z</option><option value="stake">Najviše uplaćeno</option></select>
+  </div>
+  <div id="teams" class="grid"></div>
+  <p class="muted">Podaci se čuvaju u memoriji ovog pregledača na ovom uređaju. Redovno napravi izvoznu kopiju.</p>
+  <div class="toolbar"><button class="secondary" id="export">Izvezi rezervnu kopiju</button><button class="secondary" id="importBtn">Uvezi kopiju</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"></div>
 </main>
-<footer><span class="footer-mark">✦</span> MOJE TURE <span>·</span> PRO DRIVER</footer>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
-</body></html>
+<div id="modal" class="modal hidden">
+ <div class="dialog">
+  <div class="teamhead"><div><h2 id="mName">Tim</h2><div id="mSub" class="muted"></div></div><button class="secondary" id="close">Zatvori</button></div>
+  <div class="stats" style="margin-top:12px">
+   <div class="stat"><small>Utakmica bez X</small><strong id="mRun">0</strong></div>
+   <div class="stat"><small>Istorijski X</small><strong id="mAvg">0%</strong></div>
+   <div class="stat"><small>Ukupno uplaćeno</small><strong id="mStake">0 €</strong></div>
+   <div class="stat"><small>Neto rezultat</small><strong id="mNet">0 €</strong></div>
+  </div>
+  <section class="panel">
+   <h3 style="margin:0">Evidencija utakmice</h3>
+   <label>Rezultat utakmice</label>
+   <select id="matchResult"><option value="noX">Nije došao X</option><option value="x">Došao X</option></select>
+   <div class="row">
+    <div><label>Uplaćeno (€)</label><input id="stake" type="number" min="0" step="0.01" placeholder="0"></div>
+    <div><label>Kvota (ako je došao X)</label><input id="odds" type="number" min="1" step="0.01" placeholder="npr. 3.20"></div>
+   </div>
+   <div class="actions"><button id="saveMatch">Sačuvaj utakmicu</button></div>
+  </section>
+  <section class="panel" style="margin-top:10px">
+   <h3 style="margin:0">Istorija</h3><div id="history"></div>
+  </section>
+  <div class="actions"><button class="danger" id="deleteTeam">Obriši tim</button></div>
+ </div>
+</div>
+<script>
+const KEY='xfinder_v1_data';
+let teams=JSON.parse(localStorage.getItem(KEY)||'[]'), active=null;
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toFixed(2)+' €';
+function save(){localStorage.setItem(KEY,JSON.stringify(teams));render();}
+function stats(t){
+ const matches=t.matches||[], x=matches.filter(m=>m.result==='x').length;
+ let run=0; for(let i=matches.length-1;i>=0;i--){if(matches[i].result==='x')break;run++}
+ const stake=matches.reduce((a,m)=>a+(+m.stake||0),0);
+ const ret=matches.reduce((a,m)=>a+(m.result==='x'?(+m.stake||0)*(+m.odds||0):0),0);
+ return {run,avg:matches.length?x/matches.length*100:0,stake,ret,net:ret-stake};
+}
+function render(){
+ $('sTeams').textContent=teams.length;
+ const all=teams.map(stats);
+ $('sStake').textContent=money(all.reduce((a,s)=>a+s.stake,0));
+ $('sReturn').textContent=money(all.reduce((a,s)=>a+s.ret,0));
+ $('sNet').textContent=money(all.reduce((a,s)=>a+s.net,0));
+ let list=[...teams],q=$('search').value.toLowerCase(),sort=$('sort').value;
+ list=list.filter(t=>t.name.toLowerCase().includes(q)||(t.league||'').toLowerCase().includes(q));
+ list.sort((a,b)=>{let x=stats(a),y=stats(b);return sort==='score'?y.run-x.run:sort==='avg'?y.avg-x.avg:sort==='stake'?y.stake-x.stake:a.name.localeCompare(b.name)});
+ $('teams').innerHTML=list.map(t=>{let s=stats(t);return `<button class="team" data-id="${t.id}"><div class="teamhead"><span class="teamname">${esc(t.name)}</span><span class="pill">${s.run} bez X</span></div><div class="muted">${esc(t.league||'Bez navedene lige')}</div><div class="metric"><span>Istorijski X</span><b>${s.avg.toFixed(1)}%</b></div><div class="metric"><span>Uplaćeno</span><b>${money(s.stake)}</b></div></button>`}).join('')||'<div class="muted">Još nema timova. Dodaj prvi tim iznad.</div>';
+ document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openTeam(b.dataset.id));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openTeam(id){
+ active=teams.find(t=>t.id===id); if(!active)return;
+ $('mName').textContent=active.name;$('mSub').textContent=active.league||'';
+ $('matchResult').value='noX';$('stake').value='';$('odds').value='';
+ refreshModal();$('modal').classList.remove('hidden');
+}
+function refreshModal(){
+ let s=stats(active);$('mRun').textContent=s.run;$('mAvg').textContent=s.avg.toFixed(1)+'%';$('mStake').textContent=money(s.stake);$('mNet').textContent=money(s.net);
+ $('history').innerHTML=active.matches.length?'<table><thead><tr><th>#</th><th>Ishod</th><th>Uplata</th><th>Kvota</th><th>Povraćaj</th></tr></thead><tbody>'+[...active.matches].reverse().map((m,i)=>`<tr><td>${active.matches.length-i}</td><td>${m.result==='x'?'X':'Nije X'}</td><td>${money(m.stake)}</td><td>${m.odds||'—'}</td><td>${m.result==='x'?money(m.stake*m.odds):'0.00 €'}</td></tr>`).join('')+'</tbody></table>':'<p class="muted">Nema unetih utakmica.</p>';
+}
+$('addTeam').onclick=()=>{let name=$('teamName').value.trim();if(!name)return alert('Unesi naziv tima.');teams.push({id:crypto.randomUUID(),name,league:$('teamLeague').value.trim(),matches:[]});$('teamName').value='';$('teamLeague').value='';save();};
+$('add50').onclick=()=>{for(let i=1;i<=50;i++)teams.push({id:crypto.randomUUID(),name:'Tim '+(teams.length+i),league:'',matches:[]});save();};
+$('close').onclick=()=>$('modal').classList.add('hidden');
+$('matchResult').onchange=()=>{$('odds').disabled=$('matchResult').value!=='x';};
+$('saveMatch').onclick=()=>{
+ let stake=Number($('stake').value),result=$('matchResult').value,odds=Number($('odds').value);
+ if(!(stake>0))return alert('Unesi uplatu veću od nule.');
+ if(result==='x'&&!(odds>1))return alert('Unesi važeću kvotu veću od 1.');
+ active.matches.push({result,stake,odds:result==='x'?odds:0,date:new Date().toISOString()});save();refreshModal();
+ $('stake').value='';$('odds').value='';
+};
+$('deleteTeam').onclick=()=>{if(confirm('Obrisati tim i svu njegovu istoriju?')){teams=teams.filter(t=>t.id!==active.id);$('modal').classList.add('hidden');save();}};
+$('search').oninput=render;$('sort').onchange=render;
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(teams,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='xfinder-rezervna-kopija.json';a.click();URL.revokeObjectURL(a.href);};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{let parsed=JSON.parse(await e.target.files[0].text());if(!Array.isArray(parsed))throw Error();teams=parsed;save();alert('Kopija je uvezena.');}catch{alert('Neispravna kopija.');}};
+$('matchResult').dispatchEvent(new Event('change'));render();
+</script>
+</body>
+</html>
